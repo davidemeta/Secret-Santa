@@ -1,0 +1,51 @@
+/* Stile generale */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2e8cf;
+    margin: 0;
+    height: 100vh; /* Altezza della finestra */
+    display: flex; /* Attiva Flexbox */
+    justify-content: center; /* Centra il contenitore orizzontalmente */
+    align-items: center; /* Centra il contenitore verticalmente */
+  }
+  
+  /* Contenitore centrale */
+  .container {
+    text-align: center;
+    display: flex;
+    flex-direction: column; /* Dispone gli elementi in colonna */
+    align-items: center;
+    gap: 20px; /* Distanza tra gli elementi */
+  }
+  
+  /* Stile del titolo */
+  h1 {
+    color: #74121d;
+    margin: 0;
+  }
+  
+  /* Stile del bottone */
+  button {
+    background-color: #74121d;
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  button:hover {
+    background-color: #74121d;
+  }
+  
+  /* Stile del nome e output */
+  #giver-name {
+    font-size: 30px;
+    font-weight: bold;
+  }
+  
+  #output {
+    font-size: 18px;
+    color: #333;
+  }
