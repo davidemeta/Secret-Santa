@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#74121d">
+  <title>Secret Santa</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1><a href="/">Secret Santa</a></h1>
+    </header>
+
+    <div id="app" aria-live="polite">
+      <p class="muted">Caricamento…</p>
+    </div>
+  </main>
+
+  <!-- ===== Templates ===== -->
+
+  <template id="tpl-home">
+    <section class="card">
+      <h2>Crea un nuovo Secret Santa</h2>
+      <p class="muted">Crei la stanza, mandi il link agli amici, e quando sono entrati tutti fai partire l'estrazione.</p>
+      <form id="create-form" autocomplete="off">
+        <label>
+          Il tuo nome
+          <input name="name" maxlength="30" placeholder="es. Davide" required>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="plays" checked>
+          Partecipo anche io all'estrazione
+        </label>
+        <p class="error" hidden></p>
+        <button type="submit">Crea la stanza</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-join">
+    <section class="card">
+      <h2>Sei stato invitato a un Secret Santa 🎄</h2>
+      <p class="muted">Scrivi il tuo nome: comparirà nella lobby.</p>
+      <form id="join-form" autocomplete="off">
+        <label>
+          Il tuo nome
+          <input name="name" maxlength="30" placeholder="es. Giulia" required>
+        </label>
+        <p class="error" hidden></p>
+        <button type="submit">Entra</button>
+      </form>
+    </section>
+    <section class="card">
+      <h3>Già dentro <span class="count"></span></h3>
+      <ul class="players"></ul>
+    </section>
+  </template>
+
+  <template id="tpl-lobby">
+    <section class="card host-only" hidden>
+      <h2>Invita gli amici</h2>
+      <p class="muted">Manda questo link nel gruppo:</p>
+      <div class="invite">
+        <input class="invite-link" readonly>
+        <button type="button" class="copy-btn secondary">Copia</button>
+      </div>
+      <button type="button" class="share-btn secondary" hidden>Condividi…</button>
+    </section>
+
+    <section class="card">
+      <h2>Lobby <span class="count"></span></h2>
+      <p class="muted waiting-msg"></p>
+      <ul class="players"></ul>
+    </section>
+
+    <section class="card host-only" hidden>
+      <p class="muted start-hint"></p>
+      <p class="error" hidden></p>
+      <button type="button" class="start-btn">Fai partire l'estrazione</button>
+    </section>
+  </template>
+
+  <template id="tpl-result">
+    <section class="card result">
+      <p class="greeting"></p>
+      <div class="reveal-area">
+        <button type="button" class="reveal-btn">Scopri il destinatario</button>
+        <div class="reveal" hidden>
+          <p class="muted">Devi fare un regalo a</p>
+          <p class="receiver"></p>
+          <p class="muted small">Tienilo segreto 🤫 — puoi riaprire questo link quando vuoi per rivederlo.</p>
+          <button type="button" class="hide-btn secondary">Nascondi</button>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Partecipanti <span class="count"></span></h3>
+      <ul class="players"></ul>
+    </section>
+  </template>
+
+  <template id="tpl-message">
+    <section class="card">
+      <h2 class="title"></h2>
+      <p class="text"></p>
+      <a class="button" href="/">Crea un nuovo Secret Santa</a>
+    </section>
+  </template>
+
+  <script src="/app.js"></script>
+</body>
+</html>
