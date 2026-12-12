@@ -6,6 +6,7 @@ const { randomBytes, randomInt, timingSafeEqual } = require('node:crypto');
 const { draw } = require('./lib/draw');
 const { cleanName, nameKey, validateName } = require('./lib/names');
 const { createStore } = require('./lib/store');
+const { pickAvatar, fallbackAvatar } = require('./lib/avatars');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -88,7 +89,7 @@ function addPlayer(room, rawName) {
       'NAME_TAKEN'
     );
   }
-  const player = { id: shortId(), name, key, token: token(), joinedAt: Date.now() };
+  const player = { id: shortId(), name, key, avatar: pickAvatar(room.players), token: token(), joinedAt: Date.now() };
   room.players.push(player);
   return player;
 }
@@ -101,7 +102,12 @@ function roomView(room, req) {
     code: room.code,
     status: room.status,
     minPlayers: MIN_PLAYERS,
-    players: room.players.map((p) => ({ id: p.id, name: p.name, isHost: p.id === room.hostPlayerId })),
+    players: room.players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      avatar: p.avatar || fallbackAvatar(p.id),
+      isHost: p.id === room.hostPlayerId,
+    })),
     me: me ? { id: me.id, name: me.name } : null,
     isHost,
   };
@@ -244,6 +250,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
 };
 

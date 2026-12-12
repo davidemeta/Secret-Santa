@@ -47,14 +47,23 @@ function showError(el, msg) {
 }
 
 function renderPlayers(state, { canKick = false, onKick } = {}) {
+  // Ridisegna solo se qualcosa è cambiato, e anima solo chi è appena entrato:
+  // così la lista non "lampeggia" a ogni aggiornamento.
+  const sig = JSON.stringify([state.players, state.me && state.me.id, canKick]);
   for (const ul of $$('.players')) {
+    if (ul.dataset.sig === sig) continue;
+    const firstRender = ul.dataset.sig === undefined;
+    const known = new Set((ul.dataset.ids || '').split(',').filter(Boolean));
+    ul.dataset.sig = sig;
+    ul.dataset.ids = state.players.map((p) => p.id).join(',');
     const items = state.players.map((p) => {
       const li = document.createElement('li');
+      if (!firstRender && !known.has(p.id)) li.classList.add('new');
       if (state.me && p.id === state.me.id) li.classList.add('me');
       const avatar = document.createElement('span');
       avatar.className = 'avatar';
       avatar.setAttribute('aria-hidden', 'true');
-      avatar.textContent = [...p.name][0].toLocaleUpperCase('it');
+      avatar.textContent = p.avatar || [...p.name][0].toLocaleUpperCase('it');
       li.append(avatar);
       const name = document.createElement('span');
       name.className = 'name';

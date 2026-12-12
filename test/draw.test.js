@@ -50,3 +50,11 @@ test('nomi uguali a meno di maiuscole, spazi e accenti collidono', () => {
   assert.notStrictEqual(nameKey('Giulia B'), k);
   assert.strictEqual(cleanName('  Giulia    B  '), 'Giulia B');
 });
+
+test('le emoji non si ripetono finché ce ne sono di libere', () => {
+  const { AVATARS, pickAvatar } = require('../lib/avatars');
+  const players = [];
+  for (let i = 0; i < AVATARS.length; i++) players.push({ avatar: pickAvatar(players) });
+  assert.strictEqual(new Set(players.map((p) => p.avatar)).size, AVATARS.length);
+  assert.ok(AVATARS.includes(pickAvatar(players)), 'quando finiscono ne riusa una');
+});

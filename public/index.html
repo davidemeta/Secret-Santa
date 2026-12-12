@@ -11,45 +11,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/bg.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <!-- ===== Scena natalizia (decorativa) ===== -->
-  <div class="sky" aria-hidden="true">
-    <div class="moon"></div>
-  </div>
-
-  <svg class="scenery" aria-hidden="true" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <symbol id="tree" viewBox="0 0 60 100">
-        <path d="M30 0 L52 38 H42 L58 64 H46 L60 88 H0 L14 64 H2 L18 38 H8 Z" fill="currentColor"/>
-        <path d="M30 0 L40 17 Q30 22 20 17 Z M18 38 Q30 44 42 38 L46 45 Q30 52 14 45 Z M14 64 Q30 71 46 64 L50 71 Q30 79 10 71 Z" fill="#eef4fa" opacity=".9"/>
-        <rect x="26" y="88" width="8" height="12" fill="#2a1f1a"/>
-      </symbol>
-    </defs>
-    <!-- colline lontane -->
-    <path d="M0 250 Q180 170 360 220 T720 200 T1080 215 T1440 190 V360 H0 Z" fill="#2b5177" opacity=".55"/>
-    <g color="#163a52" opacity=".9">
-      <use href="#tree" x="90" y="170" width="38" height="64"/>
-      <use href="#tree" x="130" y="185" width="30" height="50"/>
-      <use href="#tree" x="560" y="160" width="40" height="66"/>
-      <use href="#tree" x="1010" y="170" width="36" height="60"/>
-      <use href="#tree" x="1050" y="182" width="28" height="48"/>
-      <use href="#tree" x="1330" y="150" width="40" height="66"/>
-    </g>
-    <!-- colline vicine innevate -->
-    <path d="M0 290 Q240 225 520 270 T1000 260 T1440 250 V360 H0 Z" fill="#c9d9e8"/>
-    <path d="M0 315 Q300 270 700 300 T1440 290 V360 H0 Z" fill="#eef4fa"/>
-    <g color="#0f3d2e">
-      <use href="#tree" x="20" y="200" width="66" height="110"/>
-      <use href="#tree" x="78" y="232" width="46" height="78"/>
-      <use href="#tree" x="300" y="236" width="44" height="74"/>
-      <use href="#tree" x="840" y="222" width="54" height="90"/>
-      <use href="#tree" x="1190" y="205" width="62" height="104"/>
-      <use href="#tree" x="1250" y="236" width="42" height="70"/>
-      <use href="#tree" x="1370" y="215" width="58" height="96"/>
-    </g>
-  </svg>
+  <!-- ===== Sfondo (decorativo) ===== -->
+  <div class="sky" aria-hidden="true"></div>
 
   <canvas id="snow" aria-hidden="true"></canvas>
 
@@ -76,7 +43,7 @@
       <form id="create-form" autocomplete="off">
         <label>
           Il tuo nome
-          <input name="name" maxlength="30" placeholder="es. Davide" required>
+          <input name="name" maxlength="30" required>
         </label>
         <label class="check">
           <input type="checkbox" name="plays" checked>
@@ -96,7 +63,7 @@
       <form id="join-form" autocomplete="off">
         <label>
           Il tuo nome
-          <input name="name" maxlength="30" placeholder="es. Giulia" required>
+          <input name="name" maxlength="30" required>
         </label>
         <p class="error" hidden></p>
         <button type="submit">Entra</button>
