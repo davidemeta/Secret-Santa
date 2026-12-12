@@ -51,6 +51,11 @@ function renderPlayers(state, { canKick = false, onKick } = {}) {
     const items = state.players.map((p) => {
       const li = document.createElement('li');
       if (state.me && p.id === state.me.id) li.classList.add('me');
+      const avatar = document.createElement('span');
+      avatar.className = 'avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = [...p.name][0].toLocaleUpperCase('it');
+      li.append(avatar);
       const name = document.createElement('span');
       name.className = 'name';
       name.textContent = p.name; // textContent: i nomi non vengono mai interpretati come HTML
@@ -121,35 +126,45 @@ function renderHome() {
 
 let pollTimer = null;
 let currentView = null; // 'join' | 'lobby' | 'result' | 'message'
+// Ogni caricamento ha un numero: se nel frattempo ne è partito un altro (o l'utente
+// è appena entrato), la risposta vecchia viene ignorata invece di sovrascrivere lo stato.
+let loadGen = 0;
 
 function stopPolling() {
   clearTimeout(pollTimer);
   pollTimer = null;
+  loadGen++;
 }
 
 async function loadRoom(code) {
   stopPolling();
+  const gen = loadGen;
+  const sentToken = getAuth(code).playerToken || null;
   let state;
   try {
     state = await api('GET', `/api/rooms/${code}`, { code });
   } catch (ex) {
+    if (gen !== loadGen) return;
     if (ex.status === 404) {
       currentView = 'message';
-      return renderMessage('Stanza non trovata', 'Il link non è valido o la stanza non esiste più.');
+      localStorage.removeItem(storeKey(code));
+      return renderMessage('Stanza non trovata', "Il link non è valido, oppure l'host ha eliminato la stanza.");
     }
     // Errore di rete: riprova più tardi senza perdere quello che c'è a schermo.
     pollTimer = setTimeout(() => loadRoom(code), POLL_MS * 2);
     return;
   }
+  if (gen !== loadGen) return; // risposta superata da una più recente
 
-  // Il link di invito non deve contenere token: se qualcuno ha salvato un token
-  // ma l'host l'ha rimosso dalla lobby, ripuliamo.
-  const auth = getAuth(code);
-  if (auth.playerToken && !state.me) setAuth(code, { playerToken: null });
+  // Se il server non riconosce il token che abbiamo mandato, l'host ci ha rimosso
+  // dalla lobby: lo dimentichiamo. Solo se è ancora lo stesso token salvato.
+  if (sentToken && !state.me && getAuth(code).playerToken === sentToken) {
+    setAuth(code, { playerToken: null });
+  }
 
   if (state.status === 'started') {
     if (state.me) renderResult(code, state);
-    else if (state.isHost) renderHostDone(state);
+    else if (state.isHost) renderHostDone(code, state);
     else {
       currentView = 'message';
       renderMessage(
@@ -175,8 +190,10 @@ function renderJoin(code, state) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = $('button', form);
+      if (btn.disabled) return;
       btn.disabled = true;
       showError(err, '');
+      stopPolling(); // gli aggiornamenti in corso non devono riportarci al modulo
       try {
         const data = await api('POST', `/api/rooms/${code}/join`, {
           body: { name: form.elements.name.value },
@@ -189,6 +206,7 @@ function renderJoin(code, state) {
         btn.disabled = false;
         if (ex.code === 'NAME_TAKEN') form.elements.name.select();
         if (ex.code === 'STARTED') loadRoom(code);
+        else pollTimer = setTimeout(() => loadRoom(code), POLL_MS);
       }
     });
     form.elements.name.focus();
@@ -202,6 +220,7 @@ function renderLobby(code, state) {
     mount('tpl-lobby');
 
     if (state.isHost) {
+      addDangerZone(code);
       for (const el of $$('.host-only')) el.hidden = false;
       const link = `${location.origin}/r/${code}`;
       const input = $('.invite-link');
@@ -249,7 +268,6 @@ function renderLobby(code, state) {
   $('.waiting-msg').textContent = state.isHost
     ? 'La lista si aggiorna da sola quando entra qualcuno.'
     : "Sei dentro! Aspetta che l'host faccia partire l'estrazione.";
-  $('.waiting-msg').classList.add('pulse');
 
   renderPlayers(state, {
     canKick: state.isHost,
@@ -283,20 +301,43 @@ function renderResult(code, state) {
     $('.receiver').textContent = state.assignment;
     btn.hidden = true;
     box.hidden = false;
+    if (window.sparkle) window.sparkle($('.receiver'));
   });
   $('.hide-btn').addEventListener('click', () => {
     box.hidden = true;
     btn.hidden = false;
   });
   renderPlayers(state);
+  if (state.isHost) addDangerZone(code);
 }
 
-function renderHostDone(state) {
+function renderHostDone(code, state) {
   currentView = 'message';
   renderMessage(
     'Estrazione fatta! 🎉',
     `Ognuno dei ${state.players.length} partecipanti può riaprire il link per scoprire a chi fare il regalo. Nemmeno tu vedi gli abbinamenti.`
   );
+  addDangerZone(code);
+}
+
+/** Card in fondo, solo per l'host, per eliminare la stanza (es. dopo una prova). */
+function addDangerZone(code) {
+  app.append(document.getElementById('tpl-danger').content.cloneNode(true));
+  const btn = $('.delete-btn');
+  btn.addEventListener('click', async () => {
+    if (!confirm('Eliminare la stanza per tutti?\n\nLobby ed estrazione verranno cancellate e il link non funzionerà più.')) return;
+    btn.disabled = true;
+    try {
+      await api('POST', `/api/rooms/${code}/delete`, { code });
+      stopPolling();
+      localStorage.removeItem(storeKey(code));
+      history.pushState(null, '', '/');
+      route();
+    } catch (ex) {
+      alert(ex.message);
+      btn.disabled = false;
+    }
+  });
 }
 
 function renderMessage(title, text) {

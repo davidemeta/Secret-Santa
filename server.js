@@ -83,7 +83,8 @@ function addPlayer(room, rawName) {
   if (taken) {
     throw new HttpError(
       409,
-      `C'è già qualcuno che si chiama "${taken.name}". Scegli un altro nome (es. aggiungi l'iniziale del cognome).`,
+      `C'è già qualcuno che si chiama "${taken.name}". Scegli un altro nome (es. aggiungi l'iniziale del cognome). ` +
+        `Se sei tu e hai aperto il link da un altro telefono o browser, chiedi all'host di toglierti dalla lobby e rientra.`,
       'NAME_TAKEN'
     );
   }
@@ -212,6 +213,13 @@ async function handleApi(req, res, url) {
     room.players = room.players.filter((p) => p.id !== body.id);
     await store.save(room);
     return sendJson(res, 200, roomView(room, req));
+  }
+
+  // POST /api/rooms/:code/delete -> l'host elimina la stanza (es. dopo una prova)
+  if (action === 'delete' && req.method === 'POST') {
+    requireHost(room, req);
+    await store.remove(room.code);
+    return sendJson(res, 200, { ok: true });
   }
 
   // POST /api/rooms/:code/start -> l'host fa partire l'estrazione
