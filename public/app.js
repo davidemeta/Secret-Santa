@@ -149,6 +149,7 @@ async function loadRoom(code) {
   stopPolling();
   const gen = loadGen;
   const sentToken = getAuth(code).playerToken || null;
+  const sentHost = getAuth(code).hostToken || null;
   let state;
   try {
     state = await api('GET', `/api/rooms/${code}`, { code });
@@ -169,6 +170,9 @@ async function loadRoom(code) {
   // dalla lobby: lo dimentichiamo. Solo se è ancora lo stesso token salvato.
   if (sentToken && !state.me && getAuth(code).playerToken === sentToken) {
     setAuth(code, { playerToken: null });
+  }
+  if (sentHost && !state.isHost && getAuth(code).hostToken === sentHost) {
+    setAuth(code, { hostToken: null });
   }
 
   if (state.status === 'started') {
@@ -332,6 +336,33 @@ function renderHostDone(code, state) {
 /** Card in fondo, solo per l'host, per eliminare la stanza (es. dopo una prova). */
 function addDangerZone(code) {
   app.append(document.getElementById('tpl-danger').content.cloneNode(true));
+
+  // Link host: porta il codice host (e, se l'host partecipa, anche il suo codice
+  // da giocatore) dopo il "#", che non viene mai inviato al server.
+  const auth = getAuth(code);
+  const params = new URLSearchParams({ host: auth.hostToken });
+  if (auth.playerToken) params.set('p', auth.playerToken);
+  const hostLink = `${location.origin}/r/${code}#${params}`;
+  $('.if-plays').hidden = !auth.playerToken;
+
+  const copyBtn = $('.host-copy-btn');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(hostLink);
+      copyBtn.textContent = 'Copiato! Incollalo solo a te stesso';
+    } catch {
+      prompt('Copia questo link (solo per te):', hostLink);
+    }
+    setTimeout(() => { copyBtn.textContent = 'Copia link host'; }, 2500);
+  });
+  const shareBtn = $('.host-share-btn');
+  if (navigator.share) {
+    shareBtn.hidden = false;
+    shareBtn.addEventListener('click', () => {
+      navigator.share({ title: 'Secret Santa: link host (solo per me)', url: hostLink }).catch(() => {});
+    });
+  }
+
   const btn = $('.delete-btn');
   btn.addEventListener('click', async () => {
     if (!confirm('Eliminare la stanza per tutti?\n\nLobby ed estrazione verranno cancellate e il link non funzionerà più.')) return;
@@ -361,11 +392,29 @@ function route() {
   stopPolling();
   currentView = null;
   const m = location.pathname.match(/^\/r\/([A-Za-z0-9]+)\/?$/);
-  if (m) loadRoom(m[1].toUpperCase());
-  else renderHome();
+  if (m) {
+    const code = m[1].toUpperCase();
+    importHostLink(code);
+    loadRoom(code);
+  } else renderHome();
+}
+
+/** Se il link contiene "#host=…", salva i codici su questo dispositivo e pulisce l'indirizzo. */
+function importHostLink(code) {
+  if (!location.hash) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const host = params.get('host');
+  if (host) {
+    const patch = { hostToken: host };
+    if (params.get('p')) patch.playerToken = params.get('p');
+    setAuth(code, patch);
+  }
+  // Togliamo i codici dalla barra degli indirizzi, così non vengono ricondivisi per sbaglio.
+  history.replaceState(null, '', location.pathname);
 }
 
 window.addEventListener('popstate', route);
+window.addEventListener('hashchange', route); // link host incollato su una pagina già aperta
 document.addEventListener('visibilitychange', () => {
   // Quando si torna sulla pagina (es. dal telefono), aggiorna subito.
   const m = location.pathname.match(/^\/r\/([A-Za-z0-9]+)/);

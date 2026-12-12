@@ -384,6 +384,16 @@ button.ghost-danger:hover { background: rgba(192, 39, 45, .06); filter: none; }
 .danger { background: rgba(255, 250, 242, .9); }
 .danger::before { display: none; }
 .danger h3 { color: var(--muted); font-size: 1rem; }
+.host-link-card h3 { color: var(--pine); }
+.warn {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fbf0d3;
+  color: #6b4e0e;
+  font-weight: 600;
+}
+.host-link-actions { display: flex; flex-direction: column; gap: 8px; }
 
 /* ===== Varie ===== */
 .pulse::before {
